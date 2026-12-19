@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/pet_provider.dart';
+import '../services/format_helper.dart';
 import '../theme/app_theme.dart';
+import '../widgets/schedule_category_meta.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onSeeAllPets;
@@ -20,10 +22,20 @@ class HomeScreen extends StatelessWidget {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Text(
-                provider.errorMessage!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppTheme.textMuted),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    provider.errorMessage!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppTheme.textMuted),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: provider.loadAll,
+                    child: const Text('Coba Lagi'),
+                  ),
+                ],
               ),
             ),
           );
@@ -37,7 +49,6 @@ class HomeScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              // Header sapaan gemoy
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -72,7 +83,6 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // Statistik ringkas
               Row(
                 children: [
                   Expanded(
@@ -98,7 +108,6 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
-              // Judul jadwal terdekat
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -141,6 +150,7 @@ class HomeScreen extends StatelessWidget {
               else
                 ...upcoming.take(5).map((schedule) {
                   final pet = provider.findPetById(schedule.petId);
+                  final meta = ScheduleCategoryMeta.of(schedule.category);
                   return Card(
                     margin: const EdgeInsets.only(bottom: 10),
                     child: ListTile(
@@ -149,9 +159,9 @@ class HomeScreen extends StatelessWidget {
                         vertical: 6,
                       ),
                       leading: CircleAvatar(
-                        backgroundColor: _categoryBg(schedule.category),
+                        backgroundColor: meta.backgroundColor,
                         child: Icon(
-                          _categoryIcon(schedule.category),
+                          meta.icon,
                           color: AppTheme.textDark,
                           size: 20,
                         ),
@@ -161,7 +171,7 @@ class HomeScreen extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       subtitle: Text(
-                        '${pet?.name ?? 'Anabul'} • ${schedule.dateIso}',
+                        '${pet?.name ?? 'Anabul'} • ${FormatHelper.formatDateIso(schedule.dateIso)}',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textMuted,
@@ -184,32 +194,6 @@ class HomeScreen extends StatelessWidget {
         );
       },
     );
-  }
-
-  Color _categoryBg(String category) {
-    switch (category) {
-      case 'Vaksin':
-        return const Color(0xFFFFE5E2);
-      case 'Grooming':
-        return const Color(0xFFDDF7EC);
-      case 'Vitamin':
-        return const Color(0xFFFEF3C7);
-      default:
-        return const Color(0xFFEDE9FE);
-    }
-  }
-
-  IconData _categoryIcon(String category) {
-    switch (category) {
-      case 'Vaksin':
-        return Icons.vaccines_rounded;
-      case 'Grooming':
-        return Icons.bathtub_rounded;
-      case 'Vitamin':
-        return Icons.medication_rounded;
-      default:
-        return Icons.pets_rounded;
-    }
   }
 }
 

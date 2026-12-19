@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/pet.dart';
 import '../providers/pet_provider.dart';
+import '../services/format_helper.dart';
 import '../theme/app_theme.dart';
+import '../widgets/pet_avatar_badge.dart';
 
 class PetListScreen extends StatelessWidget {
   const PetListScreen({super.key});
@@ -135,14 +137,7 @@ class _PetCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: const Color(0xFFDDF7EC),
-                child: Text(
-                  _speciesEmoji(pet.species),
-                  style: const TextStyle(fontSize: 24),
-                ),
-              ),
+              PetAvatarBadge(species: pet.species),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -168,9 +163,11 @@ class _PetCard extends StatelessWidget {
                     Wrap(
                       spacing: 6,
                       children: [
-                        _MiniBadge(text: '${pet.ageYears} thn'),
-                        _MiniBadge(text: '${pet.weightKg} kg'),
-                        _MiniBadge(text: '$schedulesCount jadwal'),
+                        SoftTagChip(text: FormatHelper.formatAge(pet.ageYears)),
+                        SoftTagChip(
+                          text: FormatHelper.formatWeight(pet.weightKg),
+                        ),
+                        SoftTagChip(text: '$schedulesCount jadwal'),
                       ],
                     ),
                   ],
@@ -183,41 +180,6 @@ class _PetCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  String _speciesEmoji(String species) {
-    switch (species) {
-      case 'Kucing':
-        return '🐱';
-      case 'Anjing':
-        return '🐶';
-      case 'Burung':
-        return '🐦';
-      default:
-        return '🐾';
-    }
-  }
-}
-
-class _MiniBadge extends StatelessWidget {
-  final String text;
-
-  const _MiniBadge({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppTheme.creamBg,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE8DDD2)),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(fontSize: 11, color: AppTheme.textDark),
       ),
     );
   }
