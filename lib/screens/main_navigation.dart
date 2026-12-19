@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/pet_provider.dart';
+import '../theme/app_theme.dart';
+import 'home_screen.dart';
+
+class MainNavigation extends StatefulWidget {
+  const MainNavigation({super.key});
+
+  @override
+  State<MainNavigation> createState() => _MainNavigationState();
+}
+
+class _MainNavigationState extends State<MainNavigation> {
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        context.read<PetProvider>().loadAll();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      HomeScreen(
+        onSeeAllPets: () => setState(() => _currentIndex = 1),
+      ),
+      const Center(
+        child: Text(
+          'Halaman Daftar Hewan\n(lanjut di Commit 7) 🐱',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: AppTheme.textMuted),
+        ),
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          _currentIndex == 0 ? 'PetCare' : 'Daftar Anabul',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: pages[_currentIndex],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        backgroundColor: Colors.white,
+        indicatorColor: const Color(0xFFFFE5E2),
+        onDestinationSelected: (index) => setState(() => _currentIndex = index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded, color: AppTheme.peach),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.pets_outlined),
+            selectedIcon: Icon(Icons.pets_rounded, color: AppTheme.peach),
+            label: 'Anabul',
+          ),
+        ],
+      ),
+    );
+  }
+}
