@@ -5,6 +5,7 @@ import '../providers/pet_provider.dart';
 import '../services/format_helper.dart';
 import '../theme/app_theme.dart';
 import '../widgets/pet_avatar_badge.dart';
+import 'pet_detail_screen.dart';
 
 class PetListScreen extends StatelessWidget {
   const PetListScreen({super.key});
@@ -50,7 +51,7 @@ class PetListScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 scrollDirection: Axis.horizontal,
                 itemCount: _speciesOptions.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final species = _speciesOptions[index];
                   final selected = provider.selectedSpecies == species;
@@ -95,11 +96,10 @@ class PetListScreen extends StatelessWidget {
                                 pet: pet,
                                 schedulesCount: schedulesCount,
                                 onTap: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Detail ${pet.name} lanjut di commit berikutnya ya!',
-                                      ),
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => PetDetailScreen(pet: pet),
                                     ),
                                   );
                                 },

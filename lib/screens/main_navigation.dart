@@ -4,6 +4,7 @@ import '../providers/pet_provider.dart';
 import '../theme/app_theme.dart';
 import 'home_screen.dart';
 import 'pet_form_screen.dart';
+import 'pet_list_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -31,13 +32,7 @@ class _MainNavigationState extends State<MainNavigation> {
       HomeScreen(
         onSeeAllPets: () => setState(() => _currentIndex = 1),
       ),
-      const Center(
-        child: Text(
-          'Halaman Daftar Hewan\n(lanjut di Commit 7) 🐱',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppTheme.textMuted),
-        ),
-      ),
+      const PetListScreen(),
     ];
 
     return Scaffold(
