@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/pet_provider.dart';
 import '../theme/app_theme.dart';
 import 'home_screen.dart';
+import 'pet_form_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -47,6 +48,15 @@ class _MainNavigationState extends State<MainNavigation> {
         ),
       ),
       body: pages[_currentIndex],
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const PetFormScreen()),
+          );
+        },
+        child: const Icon(Icons.add_rounded),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         backgroundColor: Colors.white,
