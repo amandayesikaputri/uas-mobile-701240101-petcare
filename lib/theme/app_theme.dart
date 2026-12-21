@@ -16,7 +16,6 @@ class AppTheme {
       secondary: mint,
       tertiary: butter,
       surface: cardSurface,
-      background: creamBg,
       brightness: Brightness.light,
     );
 
