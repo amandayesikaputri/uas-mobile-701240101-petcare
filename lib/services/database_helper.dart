@@ -114,6 +114,17 @@ class DatabaseHelper {
     });
   }
 
+  Future<void> resetDatabase() async {
+    final dbPath = await getDatabasesPath();
+    final path = join(dbPath, _dbName);
+    if (_database != null && _database!.isOpen) {
+      await _database!.close();
+      _database = null;
+    }
+    await deleteDatabase(path);
+    _database = await _initDatabase();
+  }
+
   // --- CRUD Pets ---
   Future<List<Pet>> getPets() async {
     final db = await database;
@@ -123,14 +134,16 @@ class DatabaseHelper {
 
   Future<int> insertPet(Pet pet) async {
     final db = await database;
-    return db.insert('pets', pet.toMap()..remove('id'));
+    final data = Map<String, dynamic>.from(pet.toMap())..remove('id');
+    return db.insert('pets', data);
   }
 
   Future<int> updatePet(Pet pet) async {
     final db = await database;
+    final data = Map<String, dynamic>.from(pet.toMap())..remove('id');
     return db.update(
       'pets',
-      pet.toMap()..remove('id'),
+      data,
       where: 'id = ?',
       whereArgs: [pet.id],
     );
@@ -157,14 +170,16 @@ class DatabaseHelper {
 
   Future<int> insertSchedule(CareSchedule schedule) async {
     final db = await database;
-    return db.insert('care_schedules', schedule.toMap()..remove('id'));
+    final data = Map<String, dynamic>.from(schedule.toMap())..remove('id');
+    return db.insert('care_schedules', data);
   }
 
   Future<int> updateSchedule(CareSchedule schedule) async {
     final db = await database;
+    final data = Map<String, dynamic>.from(schedule.toMap())..remove('id');
     return db.update(
       'care_schedules',
-      schedule.toMap()..remove('id'),
+      data,
       where: 'id = ?',
       whereArgs: [schedule.id],
     );

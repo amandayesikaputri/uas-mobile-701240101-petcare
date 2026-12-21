@@ -7,8 +7,13 @@ import '../widgets/schedule_category_meta.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onSeeAllPets;
+  final VoidCallback? onSeeSchedules;
 
-  const HomeScreen({super.key, required this.onSeeAllPets});
+  const HomeScreen({
+    super.key,
+    required this.onSeeAllPets,
+    this.onSeeSchedules,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +54,43 @@ class HomeScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset(
+                      'assets/images/logo.png',
+                      width: 34,
+                      height: 34,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFE5E2),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.pets_rounded,
+                          color: AppTheme.peach,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text(
+                    'PetCare',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -92,6 +134,7 @@ class HomeScreen extends StatelessWidget {
                       icon: Icons.pets_rounded,
                       bgColor: const Color(0xFFFFE5E2),
                       iconColor: AppTheme.peach,
+                      onTap: onSeeAllPets,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -102,6 +145,7 @@ class HomeScreen extends StatelessWidget {
                       icon: Icons.event_available_rounded,
                       bgColor: const Color(0xFFDDF7EC),
                       iconColor: const Color(0xFF10B981),
+                      onTap: onSeeSchedules ?? onSeeAllPets,
                     ),
                   ),
                 ],
@@ -203,6 +247,7 @@ class _StatCard extends StatelessWidget {
   final IconData icon;
   final Color bgColor;
   final Color iconColor;
+  final VoidCallback? onTap;
 
   const _StatCard({
     required this.label,
@@ -210,48 +255,57 @@ class _StatCard extends StatelessWidget {
     required this.icon,
     required this.bgColor,
     required this.iconColor,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: bgColor,
+    return Material(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: iconColor, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
             children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textDark,
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
                 ),
+                child: Icon(icon, color: iconColor, size: 22),
               ),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppTheme.textMuted,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                    Text(
+                      label,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textMuted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

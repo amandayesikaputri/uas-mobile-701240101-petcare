@@ -28,7 +28,8 @@ class PetProvider extends ChangeNotifier {
       final q = _searchQuery.trim().toLowerCase();
       final matchesQuery = q.isEmpty ||
           pet.name.toLowerCase().contains(q) ||
-          pet.breed.toLowerCase().contains(q);
+          pet.breed.toLowerCase().contains(q) ||
+          pet.notes.toLowerCase().contains(q);
       return matchesSpecies && matchesQuery;
     }).toList();
   }
@@ -75,33 +76,81 @@ class PetProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> addPet(Pet pet) async {
-    await _db.insertPet(pet);
-    await loadAll();
+  Future<bool> addPet(Pet pet) async {
+    try {
+      _errorMessage = null;
+      await _db.insertPet(pet);
+      await loadAll();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Gagal menambah anabul: $e';
+      notifyListeners();
+      return false;
+    }
   }
 
-  Future<void> updatePet(Pet pet) async {
-    await _db.updatePet(pet);
-    await loadAll();
+  Future<bool> updatePet(Pet pet) async {
+    try {
+      _errorMessage = null;
+      await _db.updatePet(pet);
+      await loadAll();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Gagal memperbarui anabul: $e';
+      notifyListeners();
+      return false;
+    }
   }
 
-  Future<void> deletePet(int id) async {
-    await _db.deletePet(id);
-    await loadAll();
+  Future<bool> deletePet(int id) async {
+    try {
+      _errorMessage = null;
+      await _db.deletePet(id);
+      await loadAll();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Gagal menghapus anabul: $e';
+      notifyListeners();
+      return false;
+    }
   }
 
-  Future<void> addSchedule(CareSchedule schedule) async {
-    await _db.insertSchedule(schedule);
-    await loadAll();
+  Future<bool> addSchedule(CareSchedule schedule) async {
+    try {
+      _errorMessage = null;
+      await _db.insertSchedule(schedule);
+      await loadAll();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Gagal menambah jadwal: $e';
+      notifyListeners();
+      return false;
+    }
   }
 
-  Future<void> toggleScheduleDone(CareSchedule schedule) async {
-    await _db.updateSchedule(schedule.copyWith(isDone: !schedule.isDone));
-    await loadAll();
+  Future<bool> toggleScheduleDone(CareSchedule schedule) async {
+    try {
+      _errorMessage = null;
+      await _db.updateSchedule(schedule.copyWith(isDone: !schedule.isDone));
+      await loadAll();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Gagal memperbarui jadwal: $e';
+      notifyListeners();
+      return false;
+    }
   }
 
-  Future<void> deleteSchedule(int id) async {
-    await _db.deleteSchedule(id);
-    await loadAll();
+  Future<bool> deleteSchedule(int id) async {
+    try {
+      _errorMessage = null;
+      await _db.deleteSchedule(id);
+      await loadAll();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Gagal menghapus jadwal: $e';
+      notifyListeners();
+      return false;
+    }
   }
 }

@@ -17,6 +17,7 @@ class _PetFormScreenState extends State<PetFormScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
+  late final TextEditingController _customSpeciesController;
   late final TextEditingController _breedController;
   late final TextEditingController _ageController;
   late final TextEditingController _weightController;
@@ -24,6 +25,7 @@ class _PetFormScreenState extends State<PetFormScreen> {
 
   late String _species;
   late String _gender;
+  late String _weightUnit; // 'kg' atau 'g'
   bool _isSaving = false;
 
   static const List<String> _speciesList = [
@@ -44,27 +46,59 @@ class _PetFormScreenState extends State<PetFormScreen> {
   void initState() {
     super.initState();
     final pet = widget.initialPet;
+
     _nameController = TextEditingController(text: pet?.name ?? '');
     _breedController = TextEditingController(text: pet?.breed ?? '');
     _ageController = TextEditingController(
       text: pet != null ? pet.ageYears.toString() : '',
     );
-    _weightController = TextEditingController(
-      text: pet != null ? pet.weightKg.toString() : '',
-    );
+
+    final rawSpecies = pet?.species ?? 'Kucing';
+    if (_speciesList.contains(rawSpecies)) {
+      _species = rawSpecies;
+      _customSpeciesController = TextEditingController();
+    } else {
+      // Kalau data lama menyimpan nama spesies custom langsung di pet.species
+      _species = 'Lainnya';
+      _customSpeciesController = TextEditingController(text: rawSpecies);
+    }
+
+    // Default satuan berat: Burung -> g, lainnya -> kg
+    _weightUnit = _species == 'Burung' ? 'g' : 'kg';
+
+    // Jika edit Burung dan weightKg < 1 (misal 0.085 kg), tampilkan sebagai 85 g
+    final initialWeight = pet == null
+        ? ''
+        : (_species == 'Burung' && pet.weightKg < 1
+            ? (pet.weightKg * 1000).toStringAsFixed(0)
+            : pet.weightKg.toString());
+    _weightController = TextEditingController(text: initialWeight);
+
     _notesController = TextEditingController(text: pet?.notes ?? '');
-    _species = _speciesList.contains(pet?.species) ? pet!.species : 'Kucing';
     _gender = _genderList.contains(pet?.gender) ? pet!.gender : 'Betina';
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _customSpeciesController.dispose();
     _breedController.dispose();
     _ageController.dispose();
     _weightController.dispose();
     _notesController.dispose();
     super.dispose();
+  }
+
+  void _onSpeciesChanged(String? val) {
+    if (val == null) return;
+    setState(() {
+      _species = val;
+      if (val == 'Burung') {
+        _weightUnit = 'g';
+      } else {
+        _weightUnit = 'kg';
+      }
+    });
   }
 
   String? _validateRequiredText(String? value, String label) {
@@ -85,26 +119,46 @@ class _PetFormScreenState extends State<PetFormScreen> {
     return null;
   }
 
+  String _buildNotesWithCustomSpecies(String notes, String customSpecies) {
+    final cleanNotes = notes.trim();
+    if (_species != 'Lainnya' || customSpecies.isEmpty) return cleanNotes;
+    final tag = 'Jenis: $customSpecies';
+    if (cleanNotes.isEmpty) return tag;
+    if (cleanNotes.toLowerCase().contains(customSpecies.toLowerCase())) {
+      return cleanNotes;
+    }
+    return '$tag • $cleanNotes';
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSaving = true);
 
     final age = double.parse(_ageController.text.trim().replaceAll(',', '.'));
-    final weight =
+    final rawWeight =
         double.parse(_weightController.text.trim().replaceAll(',', '.'));
+
+    // Konversi gram ke kg untuk disimpan di weightKg
+    final weightKg = _weightUnit == 'g' ? rawWeight / 1000.0 : rawWeight;
+
+    final customSpecies = _customSpeciesController.text.trim();
+    final speciesToSave = _species == 'Lainnya' ? 'Lainnya' : _species;
+    final notesToSave =
+        _buildNotesWithCustomSpecies(_notesController.text, customSpecies);
+
     final createdAt =
         widget.initialPet?.createdAt ?? DateTime.now().toIso8601String();
 
     final pet = Pet(
       id: widget.initialPet?.id,
       name: _nameController.text.trim(),
-      species: _species,
+      species: speciesToSave,
       breed: _breedController.text.trim(),
       gender: _gender,
       ageYears: age,
-      weightKg: weight,
-      notes: _notesController.text.trim(),
+      weightKg: weightKg,
+      notes: notesToSave,
       createdAt: createdAt,
     );
 
@@ -148,6 +202,9 @@ class _PetFormScreenState extends State<PetFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isBird = _species == 'Burung';
+    final isOther = _species == 'Lainnya';
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEdit ? 'Edit Anabul' : 'Tambah Anabul'),
@@ -177,10 +234,22 @@ class _PetFormScreenState extends State<PetFormScreen> {
               items: _speciesList
                   .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                   .toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _species = val);
-              },
+              onChanged: _onSpeciesChanged,
             ),
+            if (isOther) ...[
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _customSpeciesController,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Keterangan Jenis Hewan (Lainnya)',
+                  hintText: 'Contoh: Hamster, Kelinci, Sugar Glider',
+                  prefixIcon: Icon(Icons.edit_note_rounded),
+                ),
+                validator: (v) =>
+                    _validateRequiredText(v, 'Keterangan jenis hewan'),
+              ),
+            ],
             const SizedBox(height: 14),
             TextFormField(
               controller: _breedController,
@@ -208,6 +277,7 @@ class _PetFormScreenState extends State<PetFormScreen> {
             ),
             const SizedBox(height: 14),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: TextFormField(
@@ -232,14 +302,45 @@ class _PetFormScreenState extends State<PetFormScreen> {
                       decimal: true,
                     ),
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Berat (kg)',
-                      hintText: '3.4',
-                      prefixIcon: Icon(Icons.monitor_weight_rounded),
+                    decoration: InputDecoration(
+                      labelText: 'Berat ($_weightUnit)',
+                      hintText: _weightUnit == 'g' ? '85' : '3.4',
+                      prefixIcon: const Icon(Icons.monitor_weight_rounded),
                     ),
                     validator: (v) => _validatePositiveNumber(v, 'Berat'),
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Text(
+                  'Satuan berat:',
+                  style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                ),
+                const SizedBox(width: 8),
+                ChoiceChip(
+                  label: const Text('g'),
+                  selected: _weightUnit == 'g',
+                  onSelected: (_) => setState(() => _weightUnit = 'g'),
+                ),
+                const SizedBox(width: 6),
+                ChoiceChip(
+                  label: const Text('kg'),
+                  selected: _weightUnit == 'kg',
+                  onSelected: (_) => setState(() => _weightUnit = 'kg'),
+                ),
+                if (isBird) ...[
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Otomatis g untuk burung',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                    ),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 14),

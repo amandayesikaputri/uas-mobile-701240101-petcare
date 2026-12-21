@@ -25,7 +25,12 @@ class FormatHelper {
     return isWhole ? '${years.toInt()} thn' : '${years.toStringAsFixed(1)} thn';
   }
 
-  static String formatWeight(double kg) {
+  static String formatWeight(double kg, {String? species}) {
+    final isBird = species?.toLowerCase() == 'burung';
+    if (isBird || (kg > 0 && kg < 1)) {
+      final grams = (kg * 1000).round();
+      return '$grams g';
+    }
     final isWhole = kg == kg.roundToDouble();
     return isWhole ? '${kg.toInt()} kg' : '${kg.toStringAsFixed(1)} kg';
   }

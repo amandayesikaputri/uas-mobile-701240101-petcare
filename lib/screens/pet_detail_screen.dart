@@ -125,6 +125,7 @@ class PetDetailScreen extends StatelessWidget {
                                 SoftTagChip(
                                   text: FormatHelper.formatWeight(
                                     currentPet.weightKg,
+                                    species: currentPet.species,
                                   ),
                                 ),
                               ],

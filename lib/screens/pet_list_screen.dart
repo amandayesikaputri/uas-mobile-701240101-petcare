@@ -165,7 +165,10 @@ class _PetCard extends StatelessWidget {
                       children: [
                         SoftTagChip(text: FormatHelper.formatAge(pet.ageYears)),
                         SoftTagChip(
-                          text: FormatHelper.formatWeight(pet.weightKg),
+                          text: FormatHelper.formatWeight(
+                            pet.weightKg,
+                            species: pet.species,
+                          ),
                         ),
                         SoftTagChip(text: '$schedulesCount jadwal'),
                       ],
