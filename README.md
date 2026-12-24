@@ -1,17 +1,62 @@
-# petcare
+# PetCare 🐾
 
-A new Flutter project.
+PetCare merupakan aplikasi mobile berbasis Flutter yang dikembangkan untuk membantu pengguna mengelola data hewan peliharaan, melihat katalog layanan perawatan, mengatur jadwal perawatan, serta memantau riwayat layanan hewan peliharaan.
 
-## Getting Started
+## Identitas Mahasiswa
 
-This project is a starting point for a Flutter application.
+- **Nama:** Amanda Yesika Putri
+- **NIM:** 701240101
+- **Kelas:** SI 5D
+- **Program Studi:** Sistem Informasi
+- **Mata Kuliah:** Pemrograman Mobile
+- **Fakultas:** Sains dan Teknologi
+- **Universitas:** UIN Sulthan Thaha Saifuddin Jambi
 
-A few resources to get you started if this is your first Flutter project:
+## Fitur Aplikasi
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. **Navigasi Utama:** Memudahkan pengguna berpindah antarhalaman Home, daftar hewan, detail hewan, form tambah/edit, jadwal perawatan, dan riwayat.
+2. **Manajemen Data Hewan (CRUD):** Menambahkan, melihat, mengubah, dan menghapus data hewan peliharaan, dilengkapi fitur spesies kustom, satuan berat, dan avatar badge.
+3. **Katalog Layanan Perawatan:** Menampilkan berbagai pilihan layanan, meliputi grooming, klinik hewan, pet hotel, pet shop, pet taxi, carrier, dan pakan.
+4. **Penjadwalan Perawatan:** Mengelola jadwal dan antrean layanan perawatan hewan.
+5. **Riwayat Perawatan:** Menampilkan catatan layanan perawatan yang telah selesai.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Teknologi yang Digunakan
+
+- **Flutter:** Framework untuk pengembangan aplikasi mobile.
+- **Dart:** Bahasa pemrograman.
+- **SQLite (`sqflite`):** Penyimpanan data secara lokal.
+- **Provider:** State management.
+- **Custom Theme:** Pengaturan tampilan dan tema aplikasi.
+- **Custom Launcher Icon:** Menggunakan ikon aplikasi `logo_petcare.png`.
+
+## Struktur Navigasi
+
+- Home
+- Daftar Hewan
+- Detail Hewan
+- Tambah/Edit Hewan
+- Katalog Layanan
+- Jadwal Perawatan
+- Riwayat Perawatan
+
+## Cara Menjalankan Aplikasi
+
+Pastikan Flutter dan Android SDK telah terpasang, kemudian jalankan perintah berikut melalui terminal:
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Informasi Aplikasi
+
+- **Nama Aplikasi:** PetCare
+- **Versi:** 1.0.0
+- **Platform:** Android
+- **Framework:** Flutter
+
+## Unduhan Aplikasi
+
+APK PetCare versi 1.0.0 dapat diunduh melalui GitHub Releases.
+
+**Link APK:** (Akan ditambahkan setelah APK diunggah ke GitHub Releases)
