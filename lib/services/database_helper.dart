@@ -8,7 +8,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();
 
   static const String _dbName = 'petcare.db';
-  static const int _dbVersion = 1;
+  static const int _dbVersion = 3;
 
   Database? _database;
 
@@ -29,6 +29,7 @@ class DatabaseHelper {
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
   }
 
@@ -37,6 +38,7 @@ class DatabaseHelper {
       CREATE TABLE pets (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
+        owner_name TEXT DEFAULT '',
         species TEXT NOT NULL,
         breed TEXT NOT NULL,
         gender TEXT NOT NULL,
@@ -54,6 +56,7 @@ class DatabaseHelper {
         title TEXT NOT NULL,
         category TEXT NOT NULL,
         date_iso TEXT NOT NULL,
+        end_date_iso TEXT,
         clinic_or_note TEXT DEFAULT '',
         is_done INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (pet_id) REFERENCES pets (id) ON DELETE CASCADE
@@ -63,9 +66,23 @@ class DatabaseHelper {
     await _seedInitialData(db);
   }
 
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE care_schedules ADD COLUMN end_date_iso TEXT',
+      );
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        "ALTER TABLE pets ADD COLUMN owner_name TEXT DEFAULT ''",
+      );
+    }
+  }
+
   Future<void> _seedInitialData(Database db) async {
     final mochiId = await db.insert('pets', {
       'name': 'Mochi',
+      'owner_name': 'Amanda',
       'species': 'Kucing',
       'breed': 'Persia',
       'gender': 'Betina',
@@ -77,6 +94,7 @@ class DatabaseHelper {
 
     final miloId = await db.insert('pets', {
       'name': 'Milo',
+      'owner_name': 'Budi',
       'species': 'Anjing',
       'breed': 'Poodle',
       'gender': 'Jantan',
@@ -91,6 +109,7 @@ class DatabaseHelper {
       'title': 'Vaksin Rabies',
       'category': 'Vaksin',
       'date_iso': '2026-12-19',
+      'end_date_iso': null,
       'clinic_or_note': 'Klinik Hewan Sehat • 10:00',
       'is_done': 0,
     });
@@ -100,6 +119,7 @@ class DatabaseHelper {
       'title': 'Grooming Mandi',
       'category': 'Grooming',
       'date_iso': '2026-12-20',
+      'end_date_iso': '2026-12-21',
       'clinic_or_note': 'Salon Anabul Gemoy',
       'is_done': 0,
     });
@@ -109,6 +129,7 @@ class DatabaseHelper {
       'title': 'Vitamin Bulu',
       'category': 'Vitamin',
       'date_iso': '2026-12-22',
+      'end_date_iso': null,
       'clinic_or_note': 'Pagi setelah makan',
       'is_done': 1,
     });

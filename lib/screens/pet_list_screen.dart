@@ -22,17 +22,22 @@ class PetListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<PetProvider>(
       builder: (context, provider, _) {
-        final pets = provider.filteredPets;
+        final query = provider.searchQuery.trim().toLowerCase();
+        final pets = provider.filteredPets.where((pet) {
+          if (query.isEmpty) return true;
+          return pet.name.toLowerCase().contains(query) ||
+              pet.breed.toLowerCase().contains(query) ||
+              pet.ownerName.toLowerCase().contains(query);
+        }).toList();
 
         return Column(
           children: [
-            // Search bar gemoy
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: TextField(
                 onChanged: provider.setSearchQuery,
                 decoration: InputDecoration(
-                  hintText: 'Cari nama atau ras anabul...',
+                  hintText: 'Cari nama anabul, ras, atau owner...',
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: provider.searchQuery.isNotEmpty
                       ? IconButton(
@@ -43,8 +48,6 @@ class PetListScreen extends StatelessWidget {
                 ),
               ),
             ),
-
-            // Filter chip spesies
             SizedBox(
               height: 44,
               child: ListView.separated(
@@ -71,8 +74,6 @@ class PetListScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-
-            // Daftar anabul / empty state
             Expanded(
               child: provider.isLoading
                   ? const Center(child: CircularProgressIndicator())
@@ -90,11 +91,13 @@ class PetListScreen extends StatelessWidget {
                             itemCount: pets.length,
                             itemBuilder: (context, index) {
                               final pet = pets[index];
-                              final schedulesCount =
-                                  provider.schedulesForPet(pet.id ?? -1).length;
+                              final activeSchedulesCount = provider
+                                  .schedulesForPet(pet.id ?? -1)
+                                  .where((s) => !s.isDone)
+                                  .length;
                               return _PetCard(
                                 pet: pet,
-                                schedulesCount: schedulesCount,
+                                schedulesCount: activeSchedulesCount,
                                 onTap: () {
                                   Navigator.push(
                                     context,
@@ -128,6 +131,10 @@ class _PetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ownerText = pet.ownerName.trim().isNotEmpty
+        ? pet.ownerName.trim()
+        : 'Belum diisi';
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
@@ -159,9 +166,19 @@ class _PetCard extends StatelessWidget {
                         color: AppTheme.textMuted,
                       ),
                     ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Owner: $ownerText',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 6,
+                      runSpacing: 4,
                       children: [
                         SoftTagChip(text: FormatHelper.formatAge(pet.ageYears)),
                         SoftTagChip(
@@ -170,7 +187,7 @@ class _PetCard extends StatelessWidget {
                             species: pet.species,
                           ),
                         ),
-                        SoftTagChip(text: '$schedulesCount jadwal'),
+                        SoftTagChip(text: '$schedulesCount jadwal aktif'),
                       ],
                     ),
                   ],
@@ -201,7 +218,14 @@ class _EmptyPetState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🐾', style: TextStyle(fontSize: 44)),
+            Image.asset(
+              'assets/images/maskot_kucing_oranye.png',
+              width: 84,
+              height: 84,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) =>
+                  const Text('🐾', style: TextStyle(fontSize: 44)),
+            ),
             const SizedBox(height: 10),
             const Text(
               'Anabul tidak ditemukan',

@@ -1,6 +1,7 @@
 class Pet {
   final int? id;
   final String name;
+  final String ownerName; // Nama majikan / yang mengantar
   final String species; // Kucing, Anjing, Burung, dll.
   final String breed;
   final String gender; // Betina, Jantan
@@ -12,6 +13,7 @@ class Pet {
   const Pet({
     this.id,
     required this.name,
+    this.ownerName = '',
     required this.species,
     required this.breed,
     required this.gender,
@@ -24,6 +26,7 @@ class Pet {
   Pet copyWith({
     int? id,
     String? name,
+    String? ownerName,
     String? species,
     String? breed,
     String? gender,
@@ -35,6 +38,7 @@ class Pet {
     return Pet(
       id: id ?? this.id,
       name: name ?? this.name,
+      ownerName: ownerName ?? this.ownerName,
       species: species ?? this.species,
       breed: breed ?? this.breed,
       gender: gender ?? this.gender,
@@ -49,6 +53,7 @@ class Pet {
     return {
       'id': id,
       'name': name,
+      'owner_name': ownerName,
       'species': species,
       'breed': breed,
       'gender': gender,
@@ -63,6 +68,7 @@ class Pet {
     return Pet(
       id: map['id'] as int?,
       name: (map['name'] ?? '') as String,
+      ownerName: (map['owner_name'] ?? '') as String,
       species: (map['species'] ?? 'Kucing') as String,
       breed: (map['breed'] ?? '') as String,
       gender: (map['gender'] ?? 'Betina') as String,

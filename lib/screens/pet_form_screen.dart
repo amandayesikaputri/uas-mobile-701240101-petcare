@@ -17,6 +17,7 @@ class _PetFormScreenState extends State<PetFormScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
+  late final TextEditingController _ownerController;
   late final TextEditingController _customSpeciesController;
   late final TextEditingController _breedController;
   late final TextEditingController _ageController;
@@ -25,7 +26,10 @@ class _PetFormScreenState extends State<PetFormScreen> {
 
   late String _species;
   late String _gender;
+  late String _ageUnit; // 'Tahun' atau 'Bulan'
   late String _weightUnit; // 'kg' atau 'g'
+  late String _serviceCategory;
+  late String _serviceDetail;
   bool _isSaving = false;
 
   static const List<String> _speciesList = [
@@ -40,6 +44,40 @@ class _PetFormScreenState extends State<PetFormScreen> {
     'Jantan',
   ];
 
+  static const List<String> _ageUnits = [
+    'Tahun',
+    'Bulan',
+  ];
+
+  static const Map<String, List<String>> _serviceOptions = {
+    'Grooming': [
+      'Mandi rutin & mandi obat',
+      'Potong kuku & pembersihan telinga',
+      'Cukur & rapikan bulu (styling)',
+    ],
+    'Pet Hotel & Daycare': [
+      'Penitipan harian (daycare)',
+      'Penitipan menginap (pet hotel)',
+    ],
+    'Kesehatan & Klinik': [
+      'Konsultasi & pemeriksaan umum',
+      'Vaksinasi & obat cacing',
+      'Sterilisasi & tindakan medis',
+      'Layanan panggilan ke rumah (home visit)',
+    ],
+    'Pet Shop': [
+      'Makanan, camilan & vitamin',
+      'Perlengkapan harian (pasir, kandang, leash)',
+    ],
+    'Pet Taxi': [
+      'Antar-jemput hewan ke lokasi',
+    ],
+    'Training & Titip Singkat': [
+      'Pelatihan dasar & dog walking',
+      'Titip singkat (1 jam / carrier)',
+    ],
+  };
+
   bool get _isEdit => widget.initialPet != null;
 
   @override
@@ -48,39 +86,52 @@ class _PetFormScreenState extends State<PetFormScreen> {
     final pet = widget.initialPet;
 
     _nameController = TextEditingController(text: pet?.name ?? '');
+    _ownerController = TextEditingController(text: pet?.ownerName ?? '');
     _breedController = TextEditingController(text: pet?.breed ?? '');
-    _ageController = TextEditingController(
-      text: pet != null ? pet.ageYears.toString() : '',
-    );
+
+    if (pet == null) {
+      _ageUnit = 'Tahun';
+      _ageController = TextEditingController();
+    } else if (pet.ageYears > 0 && pet.ageYears < 1) {
+      _ageUnit = 'Bulan';
+      final months = (pet.ageYears * 12).round();
+      _ageController = TextEditingController(
+        text: (months > 0 ? months : 1).toString(),
+      );
+    } else {
+      _ageUnit = 'Tahun';
+      _ageController = TextEditingController(text: _formatNumber(pet.ageYears));
+    }
 
     final rawSpecies = pet?.species ?? 'Kucing';
     if (_speciesList.contains(rawSpecies)) {
       _species = rawSpecies;
       _customSpeciesController = TextEditingController();
     } else {
-      // Kalau data lama menyimpan nama spesies custom langsung di pet.species
       _species = 'Lainnya';
       _customSpeciesController = TextEditingController(text: rawSpecies);
     }
 
-    // Default satuan berat: Burung -> g, lainnya -> kg
     _weightUnit = _species == 'Burung' ? 'g' : 'kg';
 
-    // Jika edit Burung dan weightKg < 1 (misal 0.085 kg), tampilkan sebagai 85 g
     final initialWeight = pet == null
         ? ''
         : (_species == 'Burung' && pet.weightKg < 1
-            ? (pet.weightKg * 1000).toStringAsFixed(0)
-            : pet.weightKg.toString());
+            ? (pet.weightKg * 1000).round().toString()
+            : _formatNumber(pet.weightKg));
     _weightController = TextEditingController(text: initialWeight);
 
     _notesController = TextEditingController(text: pet?.notes ?? '');
     _gender = _genderList.contains(pet?.gender) ? pet!.gender : 'Betina';
+
+    _serviceCategory = _serviceOptions.keys.first;
+    _serviceDetail = _serviceOptions[_serviceCategory]!.first;
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _ownerController.dispose();
     _customSpeciesController.dispose();
     _breedController.dispose();
     _ageController.dispose();
@@ -89,15 +140,25 @@ class _PetFormScreenState extends State<PetFormScreen> {
     super.dispose();
   }
 
+  String _formatNumber(double value) {
+    if (value == value.roundToDouble()) {
+      return value.toInt().toString();
+    }
+    return value.toString();
+  }
+
+  double? _parseDecimal(String? value) {
+    if (value == null) return null;
+    final cleaned = value.trim().replaceAll(',', '.');
+    if (cleaned.isEmpty) return null;
+    return double.tryParse(cleaned);
+  }
+
   void _onSpeciesChanged(String? val) {
     if (val == null) return;
     setState(() {
       _species = val;
-      if (val == 'Burung') {
-        _weightUnit = 'g';
-      } else {
-        _weightUnit = 'kg';
-      }
+      _weightUnit = val == 'Burung' ? 'g' : 'kg';
     });
   }
 
@@ -109,25 +170,31 @@ class _PetFormScreenState extends State<PetFormScreen> {
   }
 
   String? _validatePositiveNumber(String? value, String label) {
-    if (value == null || value.trim().isEmpty) {
+    final parsed = _parseDecimal(value);
+    if (parsed == null) {
       return '$label wajib diisi';
     }
-    final parsed = double.tryParse(value.trim().replaceAll(',', '.'));
-    if (parsed == null || parsed <= 0) {
+    if (parsed <= 0) {
       return '$label harus lebih dari 0';
     }
     return null;
   }
 
-  String _buildNotesWithCustomSpecies(String notes, String customSpecies) {
-    final cleanNotes = notes.trim();
-    if (_species != 'Lainnya' || customSpecies.isEmpty) return cleanNotes;
-    final tag = 'Jenis: $customSpecies';
-    if (cleanNotes.isEmpty) return tag;
-    if (cleanNotes.toLowerCase().contains(customSpecies.toLowerCase())) {
-      return cleanNotes;
+  String _buildNotesWithDetails(String notes, String customSpecies) {
+    final parts = <String>[
+      'Layanan: $_serviceCategory - $_serviceDetail',
+    ];
+
+    if (_species == 'Lainnya' && customSpecies.isNotEmpty) {
+      parts.add('Jenis: $customSpecies');
     }
-    return '$tag • $cleanNotes';
+
+    final cleanNotes = notes.trim();
+    if (cleanNotes.isNotEmpty) {
+      parts.add(cleanNotes);
+    }
+
+    return parts.join(' • ');
   }
 
   Future<void> _save() async {
@@ -135,17 +202,15 @@ class _PetFormScreenState extends State<PetFormScreen> {
 
     setState(() => _isSaving = true);
 
-    final age = double.parse(_ageController.text.trim().replaceAll(',', '.'));
-    final rawWeight =
-        double.parse(_weightController.text.trim().replaceAll(',', '.'));
+    final rawAge = _parseDecimal(_ageController.text)!;
+    final ageYears = _ageUnit == 'Bulan' ? rawAge / 12.0 : rawAge;
 
-    // Konversi gram ke kg untuk disimpan di weightKg
+    final rawWeight = _parseDecimal(_weightController.text)!;
     final weightKg = _weightUnit == 'g' ? rawWeight / 1000.0 : rawWeight;
 
     final customSpecies = _customSpeciesController.text.trim();
-    final speciesToSave = _species == 'Lainnya' ? 'Lainnya' : _species;
     final notesToSave =
-        _buildNotesWithCustomSpecies(_notesController.text, customSpecies);
+        _buildNotesWithDetails(_notesController.text, customSpecies);
 
     final createdAt =
         widget.initialPet?.createdAt ?? DateTime.now().toIso8601String();
@@ -153,10 +218,11 @@ class _PetFormScreenState extends State<PetFormScreen> {
     final pet = Pet(
       id: widget.initialPet?.id,
       name: _nameController.text.trim(),
-      species: speciesToSave,
+      ownerName: _ownerController.text.trim(),
+      species: _species,
       breed: _breedController.text.trim(),
       gender: _gender,
-      ageYears: age,
+      ageYears: ageYears,
       weightKg: weightKg,
       notes: notesToSave,
       createdAt: createdAt,
@@ -187,7 +253,8 @@ class _PetFormScreenState extends State<PetFormScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(provider.errorMessage ?? 'Gagal menyimpan data anabul.'),
+            content:
+                Text(provider.errorMessage ?? 'Gagal menyimpan data anabul.'),
           ),
         );
       }
@@ -204,6 +271,8 @@ class _PetFormScreenState extends State<PetFormScreen> {
   Widget build(BuildContext context) {
     final isBird = _species == 'Burung';
     final isOther = _species == 'Lainnya';
+    final isMonths = _ageUnit == 'Bulan';
+    final subServices = _serviceOptions[_serviceCategory]!;
 
     return Scaffold(
       appBar: AppBar(
@@ -225,14 +294,87 @@ class _PetFormScreenState extends State<PetFormScreen> {
               validator: (v) => _validateRequiredText(v, 'Nama anabul'),
             ),
             const SizedBox(height: 14),
+            TextFormField(
+              controller: _ownerController,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Nama Owner / Majikan',
+                hintText: 'Contoh: Amanda',
+                prefixIcon: Icon(Icons.person_rounded),
+              ),
+              validator: (v) => _validateRequiredText(v, 'Nama owner'),
+            ),
+            const SizedBox(height: 14),
+            DropdownButtonFormField<String>(
+              initialValue: _serviceCategory,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Pilihan Layanan',
+                prefixIcon: Icon(Icons.spa_rounded),
+              ),
+              items: _serviceOptions.keys
+                  .map(
+                    (s) => DropdownMenuItem(
+                      value: s,
+                      child: Text(
+                        s,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (val) {
+                if (val == null) return;
+                setState(() {
+                  _serviceCategory = val;
+                  _serviceDetail = _serviceOptions[val]!.first;
+                });
+              },
+            ),
+            const SizedBox(height: 14),
+            DropdownButtonFormField<String>(
+              initialValue: _serviceDetail,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Detail Layanan',
+                prefixIcon: Icon(Icons.checklist_rounded),
+              ),
+              items: subServices
+                  .map(
+                    (s) => DropdownMenuItem(
+                      value: s,
+                      child: Text(
+                        s,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (val) {
+                if (val != null) setState(() => _serviceDetail = val);
+              },
+            ),
+            const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               initialValue: _species,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Spesies',
                 prefixIcon: Icon(Icons.category_rounded),
               ),
               items: _speciesList
-                  .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                  .map(
+                    (s) => DropdownMenuItem(
+                      value: s,
+                      child: Text(
+                        s,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
                   .toList(),
               onChanged: _onSpeciesChanged,
             ),
@@ -264,12 +406,22 @@ class _PetFormScreenState extends State<PetFormScreen> {
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               initialValue: _gender,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Jenis Kelamin',
                 prefixIcon: Icon(Icons.wc_rounded),
               ),
               items: _genderList
-                  .map((g) => DropdownMenuItem(value: g, child: Text(g)))
+                  .map(
+                    (g) => DropdownMenuItem(
+                      value: g,
+                      child: Text(
+                        g,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
                   .toList(),
               onChanged: (val) {
                 if (val != null) setState(() => _gender = val);
@@ -280,37 +432,62 @@ class _PetFormScreenState extends State<PetFormScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
+                  flex: 3,
                   child: TextFormField(
                     controller: _ageController,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Usia (tahun)',
-                      hintText: '0.5 atau 2',
-                      prefixIcon: Icon(Icons.cake_rounded),
+                    decoration: InputDecoration(
+                      labelText: 'Usia',
+                      hintText: isMonths ? 'Contoh: 6' : 'Contoh: 2',
+                      prefixIcon: const Icon(Icons.cake_rounded),
                     ),
                     validator: (v) => _validatePositiveNumber(v, 'Usia'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: TextFormField(
-                    controller: _weightController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+                  flex: 2,
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _ageUnit,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Satuan',
                     ),
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      labelText: 'Berat ($_weightUnit)',
-                      hintText: _weightUnit == 'g' ? '85' : '3.4',
-                      prefixIcon: const Icon(Icons.monitor_weight_rounded),
-                    ),
-                    validator: (v) => _validatePositiveNumber(v, 'Berat'),
+                    items: _ageUnits
+                        .map(
+                          (u) => DropdownMenuItem(
+                            value: u,
+                            child: Text(
+                              u,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (val) {
+                      if (val != null) setState(() => _ageUnit = val);
+                    },
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _weightController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: 'Berat ($_weightUnit)',
+                hintText: _weightUnit == 'g' ? '85' : '3.4',
+                prefixIcon: const Icon(Icons.monitor_weight_rounded),
+              ),
+              validator: (v) => _validatePositiveNumber(v, 'Berat'),
             ),
             const SizedBox(height: 10),
             Row(
@@ -353,7 +530,12 @@ class _PetFormScreenState extends State<PetFormScreen> {
                 alignLabelWithHint: true,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 10),
+            const Text(
+              'Catatan: pastikan anabul sehat serta bebas kutu atau jamur menular sebelum grooming atau penitipan.',
+              style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+            ),
+            const SizedBox(height: 20),
             SizedBox(
               height: 50,
               child: ElevatedButton.icon(

@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'home_screen.dart';
 import 'pet_form_screen.dart';
 import 'pet_list_screen.dart';
+import 'schedules_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -31,6 +32,12 @@ class _MainNavigationState extends State<MainNavigation> {
     final pages = [
       HomeScreen(
         onSeeAllPets: () => setState(() => _currentIndex = 1),
+        onSeeSchedules: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SchedulesScreen()),
+          );
+        },
       ),
       const PetListScreen(),
     ];
