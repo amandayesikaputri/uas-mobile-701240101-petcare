@@ -59,4 +59,6 @@ flutter run
 
 APK PetCare versi 1.0.0 dapat diunduh melalui GitHub Releases.
 
-**Link APK:** (Akan ditambahkan setelah APK diunggah ke GitHub Releases)
+## Unduhan Aplikasi
+
+[Download APK PetCare v1.0.0](https://github.com/amandayesikaputri/uas-mobile-701240101-petcare/releases/tag/v1.0.0)
